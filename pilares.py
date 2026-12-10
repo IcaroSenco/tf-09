@@ -208,3 +208,34 @@ class Atalho(Item):
     def mostrar(self):
         recuo = "    " * self.profundidade()
         print(recuo + self.nome + " -> " + self.__destino.caminho())
+
+
+# --- Testando o Atalho -------------------------------------------------------
+disco = Pasta("C:")
+usuarios = Pasta("Users", disco)
+icaro = Pasta("icaro", usuarios)
+desktop = Pasta("Desktop", icaro)
+documentos = Pasta("Documentos", icaro)
+laudos = Pasta("Laudos", documentos)
+laudo_talude = Arquivo("laudo-talude.pdf", 4200, laudos)
+orcamento = Arquivo("orcamento-muro.xlsx", 900, documentos)
+
+# Um atalho para um arquivo e outro para uma pasta, os dois no Desktop.
+atalho_laudo = Atalho("laudo-talude.lnk", laudo_talude, desktop)
+atalho_laudos = Atalho("Laudos.lnk", laudos, desktop)
+
+disco.mostrar()
+
+# INTERFACE: o atalho entra no espaco_total sem mudar nada na função.
+lixeira = Lixeira()
+lixeira.descartar(Arquivo("rascunho.txt", 40))
+print(espaco_total([orcamento, desktop, lixeira]))   # 900 + (1 + 1) + 40 = 942
+
+# Trocar o destino pelo caminho certo funciona.
+atalho_laudo.redirecionar(orcamento)
+atalho_laudo.mostrar()
+
+# As três tentativas que precisam falhar.
+tentar("atalho_laudo.destino = laudos", lambda: setattr(atalho_laudo, "destino", laudos))
+tentar("atalho apontando para si mesmo", lambda: atalho_laudo.redirecionar(atalho_laudo))
+tentar("atalho apontando para a própria pasta", lambda: Atalho("loop.lnk", desktop, desktop))
