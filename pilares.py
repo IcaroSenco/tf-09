@@ -161,3 +161,50 @@ def tentar(rotulo, acao):
         print(rotulo, "-> passou (!)")
     except Exception as erro:
         print(rotulo, "->", type(erro).__name__ + ":", erro)
+
+
+# HERANÇA: o Atalho é um Item, como o atalho do Windows ou o link simbólico
+# do Linux. Nome, pai, mover_para e caminho vêm prontos de Item; aqui fica
+# só o que é próprio dele: o destino para onde ele aponta.
+class Atalho(Item):
+    # ENCAPSULAMENTO: o destino é privado e declarado em __slots__.
+    __slots__ = ("__destino",)
+
+    def __init__(self, nome, destino, pai=None):
+        # Valida antes de entrar na árvore, com a MESMA regra do
+        # redirecionar: assim um atalho inválido nem chega a ser pendurado.
+        self.__validar_destino(destino, pai)
+        self.__destino = destino
+        super().__init__(nome, pai)
+
+    # Só leitura: não existe setter, então atalho.destino = x dá erro.
+    @property
+    def destino(self):
+        return self.__destino
+
+    # Única porta para trocar o destino, sempre passando pela validação.
+    def redirecionar(self, novo_destino):
+        self.__validar_destino(novo_destino, self.pai)
+        self.__destino = novo_destino
+
+    # Regra do destino: não pode ser o próprio atalho nem nenhuma pasta
+    # acima dele (seguir o atalho levaria de volta para onde ele está).
+    # O pai é recebido como parâmetro porque, no construtor, o atalho
+    # ainda não foi pendurado na árvore.
+    def __validar_destino(self, novo_destino, pai):
+        if novo_destino is self:
+            raise ValueError("o atalho " + self.nome + " não pode apontar para si mesmo")
+        ancestral = pai
+        while ancestral is not None:
+            if ancestral is novo_destino:
+                raise ValueError("o atalho não pode apontar para " + novo_destino.nome + ", que o contém")
+            ancestral = ancestral.pai
+
+    # POLIMORFISMO: o atalho ocupa 1 byte, não importa o tamanho do destino.
+    def tamanho(self):
+        return 1
+
+    # POLIMORFISMO: mostra para onde aponta, com o mesmo recuo dos outros.
+    def mostrar(self):
+        recuo = "    " * self.profundidade()
+        print(recuo + self.nome + " -> " + self.__destino.caminho())
